@@ -1,0 +1,45 @@
+# ---- Client data: never commit ----
+# Schema exports, query results and workbench backups can contain client information.
+*.csv
+*.tsv
+*.xlsx
+*.xls
+*.rpt
+*backup*.json
+crusher-*.json
+exports/
+results/
+data/
+
+# ---- Secrets ----
+.env
+.env.*
+*.pem
+*.key
+credentials*.json
+secrets*.json
+
+# ---- Skill packaging ----
+# Zip the skill locally to upload it to Claude; keep the source folder in Git instead.
+*.zip
+*.skill
+
+# ---- Operating system files ----
+.DS_Store
+._*
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# ---- Editors ----
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ---- Logs and temporary files ----
+*.log
+*.tmp
+*.bak

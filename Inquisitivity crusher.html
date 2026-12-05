@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inquisitivity crusher</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool, calm and tactile, guidance always visible
+   IDEA a soft-moulded control console: each step is a pressed-in tray, buttons are raised keys
+   PICTURE the active step tray itself, wearing its step colour, with "what goes here" at its head
+   COLOUR one soft clay ground; five step colours (teal, gold, magenta, slate, green) mark where you are; three token inks for SQL
+   TYPE Plus Jakarta Sans throughout + JetBrains Mono for SQL
+   LAYOUT rail left, step tabs across the top of the sheet, one step at a time; phone: rail above, tabs wrap */
+:root{color-scheme:light dark;
+--bg:light-dark(#e6eaf0,#23282f);--hi:light-dark(#ffffff,#2f353e);--lo:light-dark(#bec5cf,#171a1f);
+--ink:light-dark(#1b2129,#ebeef3);--muted:light-dark(#57616d,#a1abb7);--line:light-dark(#cfd5dd,#363d47);
+--well:light-dark(#e1e6ec,#20242a);
+--s1:light-dark(#0b8f7e,#3fd1bc);--s2:light-dark(#b97f00,#f2bd3c);--s3:light-dark(#c42a62,#ff7aa6);--s4:light-dark(#3f4c60,#b4c1d4);--s5:light-dark(#23874a,#5fd08a);
+--fn:light-dark(#c2410c,#ff9a5c);--tbl:light-dark(#0b5cad,#72b6ff);--cte:light-dark(#6d28d9,#c2a6ff);
+--str:light-dark(#0f766e,#5fe0cf);--num:light-dark(#9a5b00,#f4c14d);--warn:light-dark(#c0261b,#ff6b5e);
+--up:6px 6px 14px var(--lo),-6px -6px 14px var(--hi);--up-s:3px 3px 7px var(--lo),-3px -3px 7px var(--hi);
+--in:inset 4px 4px 9px var(--lo),inset -4px -4px 9px var(--hi);--in-s:inset 2px 2px 5px var(--lo),inset -2px -2px 5px var(--hi)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15.5px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{letter-spacing:-.02em;line-height:1.12;margin:0;font-weight:800}
+h1{font-size:clamp(24px,3vw,32px)}
+h2{font-size:clamp(22px,2.6vw,28px)}
+h3{font-size:17px;font-weight:700}
+h4{font-size:14px;font-weight:700}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--sc,var(--s3));outline-offset:3px}
+.s1{--sc:var(--s1)}.s2{--sc:var(--s2)}.s3{--sc:var(--s3)}.s4{--sc:var(--s4)}.s5{--sc:var(--s5)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:18px max(3vw,16px) 8px}
+.top .grow{flex:1 1 240px}
+.top .sub{color:var(--muted);font-size:14px;margin-top:2px}
+.status{font-size:13px;font-weight:600;padding:7px 12px;border-radius:99px;box-shadow:var(--in-s);color:var(--muted);white-space:nowrap}
+.status::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:currentColor;vertical-align:1px}
+.status.cloud{color:var(--s5)}.status.warn{color:var(--warn)}
+.btn{min-height:42px;padding:9px 16px;border-radius:12px;border:0;background:var(--bg);box-shadow:var(--up-s);font-weight:700;font-size:14px;transition:box-shadow .15s}
+.btn:hover{box-shadow:var(--up)}
+.btn:active{box-shadow:var(--in-s)}
+.btn.pri{background:var(--sc,var(--ink));color:var(--bg)}
+.btn.ghost{box-shadow:none;color:var(--muted);text-decoration:underline;padding-inline:6px}
+.btn.ghost:hover{color:var(--ink)}
+.btn.red{color:var(--warn)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:13px;border-radius:10px}
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:22px;padding:14px max(3vw,16px) 60px;align-items:start}
+.rail{border-radius:22px;box-shadow:var(--up);padding:16px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:14px}
+.rail .lab{font-size:12.5px;font-weight:800;color:var(--muted);margin:12px 8px 6px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rail .lab:first-child{margin-top:2px}
+.ri{display:block;width:100%;text-align:left;border:0;background:transparent;padding:10px 12px;border-radius:12px;font-weight:600;line-height:1.3}
+.ri:hover{box-shadow:var(--up-s)}
+.ri.on{box-shadow:var(--in-s);color:var(--sc,var(--ink))}
+.ri small{display:block;color:var(--muted);font-weight:500;font-size:12.5px;margin-top:2px}
+.qlist{margin:2px 0 6px 12px;padding-left:8px;border-left:2px solid var(--line)}
+.qi{font-size:14px;padding:8px 10px}
+.qi.new{color:var(--muted);font-weight:600}
+.dots{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}
+.dots i{width:8px;height:8px;border-radius:50%;box-shadow:var(--in-s)}
+.dots i.f{box-shadow:none}
+.dots i.f.d2{background:var(--s2)}.dots i.f.d3{background:var(--s3)}.dots i.f.d4{background:var(--s4)}.dots i.f.d5{background:var(--s5)}
+.rail .foot{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px}
+.sheet{min-width:0;max-width:1180px}
+.crumb{font-size:13px;color:var(--muted);margin-bottom:6px}
+.crumb button{border:0;background:none;padding:0;color:inherit;text-decoration:underline;font-size:inherit}
+.head{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+.head .grow{flex:1 1 320px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.titlein{width:100%;font:800 clamp(22px,2.6vw,28px)/1.15 "Plus Jakarta Sans",sans-serif;letter-spacing:-.02em;border:0;background:transparent;padding:4px 0;border-bottom:2px dashed var(--line)}
+.titlein:focus{outline:none;border-bottom-color:var(--s3)}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.tab{border:0;background:var(--bg);border-radius:16px;box-shadow:var(--up-s);padding:12px 12px 10px;text-align:left;display:flex;flex-direction:column;gap:6px}
+.tab:hover{box-shadow:var(--up)}
+.tab .tn{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14.5px}
+.tab .badge{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;color:var(--sc);box-shadow:var(--up-s);flex:none}
+.tab .meta{font-size:12.5px;color:var(--muted);font-weight:600}
+.tab .bar{height:6px;border-radius:99px;box-shadow:var(--in-s);overflow:hidden}
+.tab .bar i{display:block;height:100%;background:var(--sc);border-radius:99px}
+.tab.on{box-shadow:var(--in);color:var(--sc)}
+.tab.on .badge{background:var(--sc);color:var(--bg);box-shadow:none}
+.tab.done .badge{background:var(--sc);color:var(--bg);box-shadow:none}
+.tray{border-radius:26px;box-shadow:var(--up);padding:clamp(16px,2.4vw,28px)}
+.tray>.th{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.tray>.th h2{color:var(--sc)}
+.tray>.th .kick{font-size:13px;font-weight:700;color:var(--muted)}
+.guide{border-radius:18px;box-shadow:var(--in);padding:16px 18px;margin-bottom:22px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px 24px}
+.guide h4{color:var(--sc);margin-bottom:6px}
+.guide p{margin:0 0 6px;font-size:14.5px}
+.guide ul{margin:4px 0 0;padding-left:18px;font-size:14px}
+.guide .ask{display:flex;flex-direction:column;gap:8px;justify-content:center}
+.guide .ask .note{margin:0}
+.who{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:8px}
+.who div{font-size:13.5px}
+.who b{display:block;font-size:12.5px;color:var(--muted)}
+.group{margin:22px 0 8px}
+.cte{position:relative;padding-right:48px}
+.smpbtn{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:9px;border:0;background:var(--bg);box-shadow:var(--up-s);display:grid;place-items:center;color:var(--cte);padding:0}
+.smpbtn:hover{box-shadow:var(--up)}
+.smp-open .smpbtn{box-shadow:var(--in-s);background:var(--well)}
+.smpwrap{margin:10px -36px 2px 0}
+.smph{font-size:12.5px;font-weight:700;color:var(--cte);margin-bottom:6px}
+.smpwrap .scroll{border-radius:10px;box-shadow:var(--in-s);background:var(--well)}
+table.mini{font:12.5px/1.4 "JetBrains Mono",monospace;width:auto;min-width:100%}
+table.mini th,table.mini td{padding:5px 9px;white-space:nowrap}
+.mgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:6px}
+.metric{border-radius:14px;box-shadow:var(--in-s);padding:12px 14px 4px}
+.metric .mh{display:flex;gap:8px;align-items:center}
+.metric .mname{font-weight:800;font-size:16px;color:var(--sc)}
+.editbox{border-radius:14px;box-shadow:var(--in-s);padding:4px 14px 14px;margin-top:4px}
+table.edt input,table.edt select{font-size:14px;padding:7px 9px;min-width:120px}
+table.edt td{vertical-align:middle}
+details.sec{border-radius:18px;box-shadow:var(--up-s);margin:16px 0;padding:0 16px}
+details.sec>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:14px 0;min-height:52px}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec .sh{display:flex;align-items:center;gap:12px}
+details.sec .chev{width:26px;height:26px;border-radius:8px;box-shadow:var(--up-s);display:grid;place-items:center;flex:none}
+details.sec .chev::before{content:"";width:7px;height:7px;border-right:2px solid var(--sc);border-bottom:2px solid var(--sc);transform:rotate(-45deg);transition:transform .15s}
+details.sec[open] .chev::before{transform:rotate(45deg)}
+details.sec[open] .chev{box-shadow:var(--in-s)}
+details.sec .sstat{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:99px;box-shadow:var(--in-s);color:var(--muted);white-space:nowrap}
+details.sec .sstat.ok{color:var(--sc)}
+details.sec .sbody{padding:0 0 16px}
+details.sec .sbody>.gh{margin-left:0}
+@media(prefers-reduced-motion:reduce){details.sec .chev::before{transition:none}}
+.group>h3{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.group>h3::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--sc);flex:none}
+.group>.gh{color:var(--muted);font-size:14px;margin:0 0 10px 20px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.card{border-radius:18px;box-shadow:var(--up-s);padding:16px}
+.card h3{margin-bottom:2px;display:flex;gap:8px;align-items:baseline}
+.card h3 .n{color:var(--sc);font-size:14px}
+.card .q{color:var(--muted);font-size:13.5px;margin:0 0 6px}
+.f{display:block;margin:10px 0}
+.f>.l{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:700;margin-bottom:2px}
+.f>.l .opt{font-weight:600;color:var(--muted);font-size:12px}
+.f>.h{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+textarea,input[type=text],input[type=search],select{width:100%;font-size:16px;border:0;border-radius:12px;background:var(--well);box-shadow:var(--in-s);padding:10px 12px;line-height:1.45}
+textarea{resize:vertical;min-height:46px}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--sc,var(--s3));outline-offset:0}
+textarea:not(:placeholder-shown){background:var(--bg)}
+::placeholder{color:color-mix(in srgb,var(--muted) 75%,transparent);font-style:italic}
+.filled{font-size:12px;font-weight:700;color:var(--sc)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;font-size:12.5px;color:var(--muted)}
+.mono{font-family:"JetBrains Mono",monospace;font-size:13px}
+.chip{display:inline-block;font:600 12.5px "JetBrains Mono",monospace;padding:3px 8px;border-radius:7px;margin:2px 4px 2px 0;white-space:nowrap;border:1.5px solid currentColor;background:transparent}
+.c-fn{color:var(--fn)}.c-tbl{color:var(--tbl)}.c-cte{color:var(--cte)}
+.tag{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;border:0;background:var(--bg);box-shadow:var(--up-s);white-space:nowrap}
+button.tag{min-height:30px}
+button.tag:active{box-shadow:var(--in-s)}
+.tag.ok{color:var(--s5)}.tag.prop{color:var(--s2)}.tag.rec{color:var(--s3)}
+.tblrow{border-radius:16px;box-shadow:var(--up-s);margin:12px 0}
+.tblrow summary{padding:14px 16px;cursor:pointer;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;list-style:none}
+.tblrow summary::-webkit-details-marker{display:none}
+.tblrow summary::after{content:"Show columns";margin-left:auto;font-size:12.5px;color:var(--muted);font-weight:700}
+.tblrow[open] summary::after{content:"Hide columns"}
+.tblrow .body{padding:0 16px 14px}
+.appr{display:flex;flex-direction:column;gap:10px;border-radius:20px;box-shadow:var(--up-s);padding:16px}
+.appr.sel{box-shadow:var(--in);outline:2.5px solid var(--sc);outline-offset:-2.5px}
+.appr .letter{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:18px;box-shadow:var(--up-s);color:var(--sc);flex:none}
+.appr.sel .letter{background:var(--sc);color:var(--bg);box-shadow:none}
+.cte{border-radius:12px;box-shadow:var(--in-s);padding:10px 12px;margin:4px 0}
+.cte p{margin:4px 0;font-size:14px}
+.grainl{font-size:13px;font-weight:700;margin-top:4px}
+.grainl b{color:var(--cte)}
+.fnline{font-size:13.5px;margin:4px 0}
+.fnline em{color:var(--muted);font-style:normal}
+.pc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.pc b{font-size:12.5px}
+ul.tight{margin:4px 0;padding-left:18px;font-size:14px}
+.sqlwrap{border-radius:20px;box-shadow:var(--up-s);overflow:hidden}
+.sqlbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 14px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;font-weight:700}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:currentColor}
+pre.sql{margin:0 14px;padding:16px;border-radius:14px;box-shadow:var(--in);background:var(--well);overflow-x:auto;font:13.5px/1.65 "JetBrains Mono",monospace;tab-size:2;min-height:140px}
+textarea.sqlin{display:block;margin:0 14px;width:calc(100% - 28px);font:13.5px/1.65 "JetBrains Mono",monospace;min-height:360px;padding:16px;border-radius:14px}
+.t-fn{color:var(--fn);font-weight:600}.t-tbl{color:var(--tbl);font-weight:600}.t-cte{color:var(--cte);font-weight:600}
+.t-kw{font-weight:700}.t-var{color:var(--num);font-weight:600}.t-str{color:var(--str)}.t-num{color:var(--num)}.t-com{color:var(--muted);font-style:italic}
+pre.sql .on{outline:2px solid currentColor;border-radius:3px;background:color-mix(in srgb,currentColor 16%,transparent)}
+.spot{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));padding:16px 14px}
+.spot h4{margin:0 0 6px;font-size:13px}
+.spot button.chip{cursor:pointer}
+.spot button.chip.on{background:currentColor}
+.spot button.chip.on,.spot button.chip.on sup{color:var(--bg)}
+.spot button.chip.on{box-shadow:none}
+.chip sup{font-size:10px;margin-left:3px;opacity:.8}
+.next{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+.lib{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+.fc dl{margin:6px 0 0;font-size:14px}
+.fc dt{font-size:12.5px;font-weight:700;color:var(--muted);margin-top:8px}
+.fc dd{margin:1px 0 0}
+.fc pre{margin:4px 0 0;padding:10px;border-radius:10px;box-shadow:var(--in-s);background:var(--well);overflow-x:auto;font:12.5px/1.5 "JetBrains Mono",monospace}
+.linkish{border:0;background:none;padding:0;color:var(--tbl);text-decoration:underline;font-size:13px;cursor:pointer;font-weight:600}
+.hero{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin:18px 0 24px}
+.hero .card{display:flex;flex-direction:column;gap:8px}
+.hero .big{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:19px;color:var(--sc);box-shadow:var(--up-s)}
+.flow{display:grid;gap:12px;grid-template-columns:repeat(5,minmax(0,1fr))}
+.flow div{border-radius:16px;box-shadow:var(--in-s);padding:12px;font-size:13.5px}
+.flow b{display:block;color:var(--sc);font-size:15px;margin-bottom:2px}
+.note{font-size:13px;color:var(--muted)}
+.banner{margin:0 0 16px;padding:12px 16px;border-radius:14px;box-shadow:var(--in-s);color:var(--warn);font-size:14px;font-weight:600}
+.subnav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.modal{position:fixed;inset:0;background:color-mix(in srgb,#000 40%,transparent);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.modal.open{display:flex}
+.modal .box{background:var(--bg);border-radius:22px;width:min(720px,100%);max-height:90vh;overflow:auto;padding:22px;box-shadow:var(--up)}
+.modal textarea{min-height:240px;font:13px/1.5 "JetBrains Mono",monospace}
+.log{font-size:13.5px;margin:10px 0 0;padding-left:18px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10;max-width:90vw}
+.toast.show{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast,.btn{transition:none}}
+@media(max-width:900px){.tabs{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}.guide{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
+@media(max-width:780px){.layout{grid-template-columns:minmax(0,1fr)}.rail{position:static}}
+@media(max-width:600px){.tab .meta,.tab .bar{display:none}.tabs{gap:8px}.tab{padding:10px}.who,.pc{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);font-weight:700;color:var(--muted);flex:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div class="grow">
+    <h1>Inquisitivity crusher</h1>
+    <div class="sub">The new Golden SQL Order workbench</div>
+  </div>
+  <span id="status" class="status">Connecting…</span>
+  <button class="btn pri s3" data-act="import">Paste a Crusher block</button>
+</header>
+<div class="layout">
+  <nav class="rail" id="rail" aria-label="Databases and queries"></nav>
+  <main class="sheet" id="main"></main>
+</div>
+<div class="modal" id="modal"><div class="box" id="mbox"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o??{}));
+const slug=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60)||'item';
+const S={docs:{},mode:'loading',note:'',col:null,sel:{view:'home'},ctx:null,steps:{},editSql:false,editMock:false,hl:null,libQ:'',libCat:'',dirty:false,openSmp:[],closed:[],openTbl:[],editTbl:null,editJoins:null};
+try{S.closed=JSON.parse(localStorage.getItem('crusher.closed')||'[]')}catch(e){}
+const saveClosed=()=>{try{localStorage.setItem('crusher.closed',JSON.stringify(S.closed))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem('crusher.sel')||'null');if(s&&s.view)S.sel=s}catch(e){}
+
+/* ---------- store ---------- */
+const queue={},timers={};
+function setStatus(t,cls){const el=$('#status');el.textContent=t;el.className='status '+(cls||'')}
+function statusIdle(){if(S.mode==='cloud')setStatus('Saved privately','cloud');else if(S.mode==='readonly')setStatus('View only: not saving','warn');else if(S.mode==='local')setStatus('This tab only: not saving','warn');else setStatus('Connecting…')}
+function put(id,body,quiet){body.updatedAt=Date.now();S.docs[id]=body;if(!quiet)render();if(S.mode!=='cloud')return;
+  if(queue[id]){queue[id].next=body;return}queue[id]={next:body};flush(id)}
+async function flush(id){setStatus('Saving…');while(queue[id]&&queue[id].next){const b=queue[id].next;queue[id].next=null;
+  try{await S.col.doc(id).set(clone(b))}catch(e){fail(e)}}delete queue[id];if(!Object.keys(queue).length)statusIdle()}
+async function del(id){delete S.docs[id];render();if(S.mode==='cloud'){try{await S.col.doc(id).delete()}catch(e){fail(e)}}}
+function fail(e){const c=e&&e.code;if(c==='invalid_argument'){S.mode='readonly';S.note='You can open this page, but your account here can’t save. Ask the owner to share it with you as a Contributor.'}
+  else if(c==='quota_exceeded'){toast('Storage is full: delete some queries or cards')}else if(c==='revoked'){S.mode='readonly';S.note='Access to saved data was withdrawn for this visit.'}else toast('Couldn’t save, try again');render()}
+function saveSoon(id){clearTimeout(timers[id]);timers[id]=setTimeout(()=>{delete timers[id];if(S.docs[id])put(id,S.docs[id],true)},700)}
+const all=k=>Object.entries(S.docs).filter(([,v])=>v&&v.kind===k);
+const dbs=()=>all('database').sort((a,b)=>(a[1].payload?.name||a[1].id).localeCompare(b[1].payload?.name||b[1].id));
+const queries=d=>all('query').filter(([,v])=>v.databaseId===d).sort((a,b)=>a[1].queryId.localeCompare(b[1].queryId));
+const cards=()=>all('card').sort((a,b)=>String(a[1].name).localeCompare(String(b[1].name)));
+const qKey=(d,q)=>`q__${d}__${q}`;
+
+/* ---------- boot ---------- */
+(async()=>{render();
+  const t=setTimeout(()=>{if(S.mode==='loading'){S.mode='local';S.note='Your saved data can’t be reached yet. Edits stay in this tab until it reconnects.';render()}},10000);
+  const use=n=>window.claude&&window.claude.use?window.claude.use(n):Promise.resolve(null);
+  let db=null,user=null,uid=null;
+  try{[db,user]=await Promise.all([use('db'),use('user')]);uid=user?await user.id():null}catch(e){}
+  if(!db||!uid){clearTimeout(t);S.mode='local';S.note='Sign in on claude.ai to save your work. For now, everything stays in this tab only.';render();return}
+  S.col=db.collection('data/users/'+uid);
+  S.col.onSnapshot(snap=>{clearTimeout(t);const d={};snap.docs.forEach(x=>{if(x.exists)d[x.id]=clone(x.data())});
+    for(const id in queue)if(S.docs[id])d[id]=S.docs[id];for(const id in timers)if(S.docs[id])d[id]=S.docs[id];
+    S.docs=d;if(S.mode!=='readonly'){S.mode='cloud';S.note=''}renderSafe()},
+    e=>{clearTimeout(t);S.mode='local';S.note='Saved data stopped responding. Reload the page to reconnect; edits now stay in this tab.';render()});
+})();
+
+/* ---------- SQL highlighter ---------- */
+const KW=new Set('SELECT FROM WHERE GROUP BY ORDER HAVING TOP WITH AS JOIN LEFT RIGHT INNER OUTER FULL CROSS APPLY ON AND OR NOT IN IS NULL CASE WHEN THEN ELSE END DISTINCT UNION ALL OVER PARTITION DECLARE SET DEFAULT DATE DATETIME DATETIME2 TIME BETWEEN LIKE DESC ASC WINDOW ROWS RANGE PRECEDING FOLLOWING CURRENT ROW UNBOUNDED EXCEPT INTERSECT INT BIGINT SMALLINT TINYINT BIT DECIMAL NUMERIC FLOAT REAL MONEY VARCHAR NVARCHAR CHAR NCHAR EXISTS INTO INSERT UPDATE DELETE VALUES PERCENT TIES OFFSET FETCH NEXT ONLY GO DAY WEEK MONTH YEAR HOUR MINUTE QUARTER'.split(' '));
+const NOTFN=new Set(['IN','AS','ON','AND','OR','NOT','EXISTS','VALUES','OVER','WITH','FROM','JOIN','WHERE','SELECT','WINDOW','THEN','WHEN','ELSE','TOP','INTO','APPLY','DECIMAL','NUMERIC','VARCHAR','NVARCHAR','CHAR','NCHAR','DATETIME2','FLOAT']);
+function hl(src){
+  src=String(src||'');const ctes=new Set();let m;
+  const cre=/(?:\bWITH\s+(?:RECURSIVE\s+)?|,\s*)([A-Za-z_][A-Za-z0-9_]*)\s+AS\s*\(/gi;while((m=cre.exec(src)))ctes.add(m[1].toLowerCase());
+  const re=/(--[^\n]*|\/\*[\s\S]*?\*\/)|(N?'(?:[^']|'')*')|(@@?[A-Za-z_][A-Za-z0-9_]*)|(\b\d+(?:\.\d+)?\b)|((?:\[[^\]\n]+\]|#{0,2}[A-Za-z_][A-Za-z0-9_]*)(?:\.(?:\[[^\]\n]+\]|[A-Za-z_][A-Za-z0-9_]*))*)|(\s+)|([\s\S])/g;
+  const tk=[];while((m=re.exec(src))){tk.push({t:m[1]?'com':m[2]?'str':m[3]?'var':m[4]?'num':m[5]?'id':m[6]?'ws':'p',v:m[0]})}
+  const fns=new Map(),tbls=new Map(),cts=new Map();const bump=(mp,k)=>mp.set(k,(mp.get(k)||0)+1);
+  let last='';let out='';
+  for(let i=0;i<tk.length;i++){const k=tk[i];let cls='',key='';
+    if(k.t==='com')cls='t-com';else if(k.t==='str')cls='t-str';else if(k.t==='num')cls='t-num';else if(k.t==='var')cls='t-var';
+    else if(k.t==='id'){const name=k.v.replace(/[\[\]]/g,'');const up=name.toUpperCase();
+      let j=i+1;while(j<tk.length&&(tk[j].t==='ws'||tk[j].t==='com'))j++;const next=tk[j];
+      if(next&&next.v==='('&&!NOTFN.has(up)&&!ctes.has(name.toLowerCase())&&!name.includes('.')){cls='t-fn';key='fn:'+up;bump(fns,up)}
+      else if((last==='FROM'||last==='JOIN'||last==='INTO'||last==='UPDATE')&&!KW.has(up)){if(ctes.has(name.toLowerCase())){cls='t-cte';key='cte:'+name.toLowerCase();bump(cts,name)}else{cls='t-tbl';key='tbl:'+name.toLowerCase();bump(tbls,name)}}
+      else if(ctes.has(name.toLowerCase())){cls='t-cte';key='cte:'+name.toLowerCase();bump(cts,name)}
+      else if(KW.has(up))cls='t-kw';
+    }
+    if(k.t!=='ws'&&k.t!=='com')last=k.t==='id'?k.v.toUpperCase():k.v;
+    out+=cls?`<span class="${cls}"${key?` data-k="${esc(key)}"`:''}>${esc(k.v)}</span>`:esc(k.v)}
+  const dedupe=mp=>{const r=new Map();for(const[k,v]of mp){const kk=k.toLowerCase();const e=[...r.keys()].find(x=>x.toLowerCase()===kk);if(e)r.set(e,r.get(e)+v);else r.set(k,v)}return r};
+  return{html:out,fns,tbls:dedupe(tbls),cts:dedupe(cts)}}
+
+
+/* ---------- helpers ---------- */
+const get=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
+function setP(o,p,v){const ks=p.split('.');let a=o;ks.slice(0,-1).forEach(k=>{if(typeof a[k]!=='object'||a[k]===null)a[k]={};a=a[k]});a[ks[ks.length-1]]=v}
+function has(o,p){const v=get(o,p);return Array.isArray(v)?v.length>0:!!String(v??'').trim()}
+function fld(doc,path,label,help,ph,opt={}){let v=get(doc,path);if(Array.isArray(v))v=v.join('\n');
+  return `<label class="f"><span class="l">${esc(label)}${opt.opt?'<span class="opt">optional</span>':''}</span>${help?`<span class="h">${esc(help)}</span>`:''}<textarea data-p="${esc(path)}"${opt.list?' data-list="1"':''} rows="${opt.rows||2}" placeholder="${esc(ph||' ')}">${esc(v||'')}</textarea></label>`}
+function inp(doc,path,label,help,opt={}){let v=get(doc,path);if(Array.isArray(v))v=v.join(', ');return `<label class="f"><span class="l">${esc(label)}</span>${help?`<span class="h">${esc(help)}</span>`:''}<input type="text" data-p="${esc(path)}"${opt.csv?' data-csv="1"':''} value="${esc(v||'')}"></label>`}
+const chips=(arr,cls)=>(arr||[]).map(x=>`<span class="chip ${cls}">${esc(x)}</span>`).join('');
+const list=a=>Array.isArray(a)&&a.length?`<ul class="tight">${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2200)}
+const REQ={2:['question.vague_question','question.lenses.decision','question.lenses.grain','METRICS','question.lenses.comparison','question.lenses.window_thresholds.date_range','question.lenses.goal_guardrail.goal','question.lenses.goal_guardrail.guardrail','question.defined_question','question.mock_output.columns'],
+  3:['design.approaches','selected','design.verdict'],4:['query.sql','query.how_to_read'],5:['decision.answer','decision.decision_owner','decision.recommended_action','decision.guardrail_check','decision.confidence']};
+const metricsOk=q=>(get(q,'question.lenses.metrics')||[]).some(m=>m&&String(m.name||'').trim()&&String(m.numerator||'').trim()&&String(m.denominator||'').trim());
+const score=(q,n)=>{const r=REQ[n];return[r.filter(p=>p==='METRICS'?metricsOk(q):has(q,p)).length,r.length]};
+function normQ(q){const L=q&&q.question&&q.question.lenses;if(!L||Array.isArray(L.metrics))return q;const md=L.metric_definition;L.metrics=md&&(md.numerator||md.denominator)?[{name:'',numerator:md.numerator||'',denominator:md.denominator||'',exclusions:''}]:[];if(md&&md.exclusions&&!L.shared_exclusions)L.shared_exclusions=md.exclusions;delete L.metric_definition;return q}
+const done=(q,n)=>{const[a,b]=score(q,n);return a===b};
+const dots=q=>`<span class="dots" aria-hidden="true">${[2,3,4,5].map(n=>`<i class="${score(q,n)[0]?'f':''} d${n}"></i>`).join('')}</span>`;
+function nav(sel){S.sel=sel;S.editTbl=null;S.editJoins=null;S.editSql=false;S.editMock=false;S.hl=null;try{localStorage.setItem('crusher.sel',JSON.stringify(sel))}catch(e){}render();window.scrollTo(0,0)}
+function curStep(k,q){if(S.steps[k])return S.steps[k];for(const n of[2,3,4,5])if(!done(q,n))return n;return 5}
+
+/* ---------- render ---------- */
+function render(){renderRail();renderMain();statusIdle()}
+function renderSafe(){const a=document.activeElement;if(a&&$('#main').contains(a)&&/TEXTAREA|INPUT|SELECT/.test(a.tagName)){S.dirty=true;renderRail();statusIdle()}else render()}
+function renderRail(){const sel=S.sel;let h=`<div class="lab">Your databases <button class="btn sm" data-act="new-db">+ New</button></div>`;
+  const ds=dbs();if(!ds.length)h+=`<p class="note" style="margin:2px 10px 6px">None yet. Start with a database, then ask questions on it.</p>`;
+  ds.forEach(([k,d])=>{const on=sel.db===d.id;h+=`<button class="ri s1 ${on&&sel.view==='db'?'on':''}" data-act="nav-db" data-db="${esc(d.id)}">${esc(d.payload?.name||d.id)}<small>${(d.payload?.tables||[]).length} tables · ${queries(d.id).length} questions</small></button>`;
+    if(on){h+=`<div class="qlist">`+queries(d.id).map(([qk,q])=>`<button class="ri qi s3 ${sel.view==='q'&&sel.q===q.queryId?'on':''}" data-act="nav-q" data-db="${esc(d.id)}" data-q="${esc(q.queryId)}">${esc(q.title||q.queryId)}${dots(q)}</button>`).join('')+
+      `<button class="ri qi new" data-act="new-q" data-db="${esc(d.id)}">+ New question</button></div>`}});
+  h+=`<div class="lab">Reference</div><button class="ri s4 ${sel.view==='lib'?'on':''}" data-act="nav-lib">Function Cards<small>${cards().length} saved</small></button>`;
+  h+=`<button class="ri ${sel.view==='home'?'on':''}" data-act="nav-home">How it works</button>`;
+  h+=`<div class="foot"><button class="btn sm" data-act="export-all">Copy backup</button></div>`;
+  $('#rail').innerHTML=h}
+function banner(){return S.note?`<div class="banner">${esc(S.note)}</div>`:''}
+function renderMain(){const s=S.sel;let h=banner();
+  if(s.view==='db'&&S.docs['db__'+s.db]){S.ctx='db__'+s.db;h+=viewDb(S.docs[S.ctx])}
+  else if(s.view==='q'&&S.docs[qKey(s.db,s.q)]){S.ctx=qKey(s.db,s.q);h+=viewQ(S.docs[S.ctx])}
+  else if(s.view==='lib'){S.ctx=null;h+=viewLib()}
+  else{S.ctx=null;h+=viewHome()}
+  $('#main').innerHTML=h;S.dirty=false;if(S.sel.view==='lib')renderLibGrid()}
+
+function guide(what,you,claude,askLabel,extra){return `<div class="guide"><div><h4>What goes here</h4><p>${what}</p><div class="who"><div><b>You bring</b>${you}</div><div><b>Claude returns</b>${claude}</div></div></div>
+  <div class="ask"><button class="btn pri" data-act="ask">${esc(askLabel)}</button><button class="btn" data-act="import">Paste Claude’s block</button><p class="note">${extra||'Copy the prompt into a chat in this project. Claude ends its reply with a block: paste it back here and the fields fill in.'}</p></div></div>`}
+
+function viewHome(){return `<h2>Turn a vague question into a query you can defend</h2>
+  <p class="note" style="font-size:15px;max-width:66ch;margin:8px 0 0">You do the thinking, Claude does the syntax. This page holds every decision you make along the way, so you can reuse it, defend it, and learn from it.</p>
+  <div class="hero"><div class="card s1"><span class="big">1</span><h3>Set up a database</h3><p class="note" style="margin:0">Once per database. Paste your schema to Claude, then paste its block here.</p><button class="btn pri" data-act="new-db" style="margin-top:auto">+ New database</button></div>
+  <div class="card s3"><span class="big">2</span><h3>Ask a question</h3><p class="note" style="margin:0">Each question gets its own sheet with four steps: Define, Design, Write, Decide.</p><button class="btn" data-act="import" style="margin-top:auto">Paste a Crusher block</button></div>
+  <div class="card s5"><span class="big">?</span><h3>See a finished example</h3><p class="note" style="margin:0">A worked viewability question with every step filled in.</p><button class="btn" data-act="sample" style="margin-top:auto">Load sample</button></div></div>
+  <h3 style="margin-bottom:10px">The five steps and their colours</h3>
+  <div class="flow"><div class="s1"><b>1 Map</b>Tables, grain, joins, gotchas</div><div class="s2"><b>2 Define</b>Six Lenses → a query-ready question</div><div class="s3"><b>3 Design</b>Three CTE plans. You pick one</div><div class="s4"><b>4 Write</b>Colour-coded T-SQL for SQL Server</div><div class="s5"><b>5 Decide</b>Answer, action, guardrail</div></div>
+  <p class="note" style="margin-top:16px">Your data is private to your account. Anyone else who opens this page sees only their own work.</p>`}
+
+const GOT=[['time_zones','Time zones','Which zone is each date or timestamp in?','e.g. date is US Eastern; event_ts is UTC'],['attribution_windows','Attribution windows','Click and view lookback used by the conversion data','e.g. 7-day click, 1-day view'],['currency','Currency','Which columns are in which currency?','e.g. spend_usd is USD'],['late_arriving_data','Late-arriving data','How many recent days can still change?','e.g. last 2 days restate'],['test_campaigns_to_exclude','Test campaigns to exclude','How to spot rows that must never count','e.g. is_test = TRUE'],['other','Other','Anything else a query must respect','e.g. app installs dedupe on device_id']];
+const gotFilled=d=>[has(d,'payload.version'),...GOT.map(g=>has(d,'payload.gotchas.'+g[0]))].filter(Boolean).length;
+const isOpen=(id,k)=>!S.closed.includes(id+':'+k);
+function sec(d,k,title,status,complete,body){return `<details class="sec" id="g-${k}" data-sec="${k}" ${isOpen(d.id,k)?'open':''}><summary><span class="sh"><span class="chev" aria-hidden="true"></span><h3>${title}</h3></span><span class="sstat ${complete?'ok':''}" id="ss-${k}">${complete?'✓ ':''}${esc(status)}</span></summary><div class="sbody">${body}</div></details>`}
+function viewDb(d){const p=d.payload||{};
+  const tc=(p.tables||[]).length,cf=(p.tables||[]).filter(t=>t.grain_status==='confirmed').length,jc=(p.joins||[]).length,jf=(p.joins||[]).filter(j=>j.status==='confirmed').length,gf=gotFilled(d),qs=queries(d.id);
+  let tb=`<p class="gh">Check each “one row =” line. Click the tag to confirm it. Wrong grain is the top cause of wrong numbers.</p>`;
+  (p.tables||[]).forEach((t,i)=>{const st=t.grain_status==='confirmed',ed=S.editTbl===d.id+':'+i,op=ed||S.openTbl.includes(d.id+':'+i);tb+=`<details class="tblrow" data-ti="${i}" ${op?'open':''}><summary><span class="chip c-tbl">${esc(t.schema?t.schema+'.':'')}${esc(t.name)}</span><span>One row = <b>${esc(t.row_represents||'?')}</b></span><span class="note">key: ${esc((t.unique_key||[]).join(' + ')||'?')}</span><button class="tag ${st?'ok':'prop'}" data-act="tog-grain" data-i="${i}">${st?'✓ confirmed':'proposed: confirm?'}</button></summary>
+    <div class="body">${ed?`<div class="editbox"><div class="grid">${inp(d,`payload.tables.${i}.row_represents`,'One row represents','The grain, e.g. one line item × one day')}${inp(d,`payload.tables.${i}.unique_key`,'Unique key','Columns separated by commas',{csv:1})}</div>${inp(d,`payload.tables.${i}.description`,'What this table is','One line')}
+      <div class="scroll"><table class="stack edt"><thead><tr><th>Column</th><th>Type</th><th>Meaning</th><th>Notes</th></tr></thead><tbody>${(t.columns||[]).map((c,j)=>`<tr><td class="mono">${esc(c.name)}</td><td class="mono">${esc(c.type)}</td><td><input type="text" data-p="payload.tables.${i}.columns.${j}.description" value="${esc(c.description||'')}" aria-label="Meaning of ${esc(c.name)}"></td><td><input type="text" data-p="payload.tables.${i}.columns.${j}.notes" value="${esc(c.notes||'')}" aria-label="Notes for ${esc(c.name)}"></td></tr>`).join('')}</tbody></table></div>
+      <div class="acts" style="margin-top:12px"><button class="btn sm pri s1" data-act="edit-tbl" data-i="${i}">Done editing</button><span class="note">Changes save as you type.</span></div></div>`
+      :`<p class="note">${esc(t.description||'')}</p><div class="scroll"><table class="stack"><thead><tr><th>Column</th><th>Type</th><th>Meaning</th><th>Notes</th></tr></thead><tbody>${(t.columns||[]).map(c=>`<tr><td class="mono">${esc(c.name)}</td><td class="mono">${esc(c.type)}</td><td>${esc(c.description)}</td><td>${esc(c.notes)}</td></tr>`).join('')}</tbody></table></div><div class="acts" style="margin-top:10px"><button class="btn sm" data-act="edit-tbl" data-i="${i}">Edit this table</button></div>`}</div></details>`});
+  if(!tc)tb+=`<div class="card"><p class="note" style="margin:0">No tables yet. Use <b>Copy Step 1 prompt</b> above, add your schema, and paste Claude’s block back.</p></div>`;
+  if(tc&&cf<tc)tb+=`<div class="acts" style="margin-top:6px"><button class="btn sm" data-act="confirm-all" data-w="tables">Confirm all ${tc} tables</button></div>`;
+  let jb='';const CARD=['1:1','1:N','N:1','N:N'],CONF=['high','medium','low'];const sel=(path,v,opts,lab)=>`<select data-p="${path}" aria-label="${lab}">${opts.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select>`;
+  if(S.editJoins===d.id){jb=`<p class="gh">Fix any link, add ones Claude missed, or remove wrong ones. Changes save as you type.</p><div class="card"><div class="scroll"><table class="stack edt"><thead><tr><th>From (table.column)</th><th>To (table.column)</th><th>Link</th><th>Confidence</th><th>Fan-out risk</th><th></th></tr></thead><tbody>${(p.joins||[]).map((j,i)=>`<tr><td><input type="text" class="mono" data-p="payload.joins.${i}.from" value="${esc(j.from||'')}" placeholder="fact_x.col" aria-label="From"></td><td><input type="text" class="mono" data-p="payload.joins.${i}.to" value="${esc(j.to||'')}" placeholder="dim_y.col" aria-label="To"></td><td>${sel(`payload.joins.${i}.cardinality`,j.cardinality,CARD,'Link')}</td><td>${sel(`payload.joins.${i}.confidence`,j.confidence,CONF,'Confidence')}</td><td><input type="text" data-p="payload.joins.${i}.fan_out_risk" value="${esc(j.fan_out_risk||'')}" aria-label="Fan-out risk"></td><td><button class="btn sm ghost red" data-act="del-join" data-i="${i}">Remove</button></td></tr>`).join('')}</tbody></table></div></div>
+    <div class="acts" style="margin-top:12px"><button class="btn sm" data-act="add-join">+ Add a join</button><button class="btn sm pri s1" data-act="edit-joins">Done editing</button></div>`}
+  else{const jb0=`<p class="gh">1:N links multiply rows when you SUM across them. Confirm each link.</p><div class="card"><div class="scroll"><table class="stack"><thead><tr><th>From</th><th>To</th><th>Link</th><th>Confidence</th><th>Fan-out risk</th><th>Status</th></tr></thead><tbody>${(p.joins||[]).map((j,i)=>`<tr><td class="mono">${esc(j.from)}</td><td class="mono">${esc(j.to)}</td><td class="mono">${esc(j.cardinality)}</td><td>${esc(j.confidence)}</td><td>${esc(j.fan_out_risk)}</td><td><button class="tag ${j.status==='confirmed'?'ok':'prop'}" data-act="tog-join" data-i="${i}">${j.status==='confirmed'?'✓ confirmed':'proposed'}</button></td></tr>`).join('')||'<tr><td colspan="6" class="note">No joins mapped yet.</td></tr>'}</tbody></table></div></div>`;
+  jb=jb0+`<div class="acts" style="margin-top:10px"><button class="btn sm" data-act="edit-joins">Edit joins</button>${jc&&jf<jc?`<button class="btn sm" data-act="confirm-all" data-w="joins">Confirm all ${jc} joins</button>`:''}</div>`}
+  const gb=`<p class="gh">You fill these in. They travel with the map into every new question. Write “none” if one doesn’t apply.</p><div class="grid">${fld(d,'payload.version','SQL Server version','From SELECT @@VERSION. DATETRUNC and GREATEST need 2022+; STRING_AGG needs 2017+.','e.g. SQL Server 2019 (15.x)')}${GOT.map(([k,l,hh,ph])=>fld(d,'payload.gotchas.'+k,l,hh,ph,{opt:1})).join('')}</div>
+   ${fld(d,'payload.open_questions','Ambiguities and open questions','Claude lists what it couldn’t work out. Answer or delete each line.','One per line',{list:1,rows:3})}`;
+  const qb=`<p class="gh">Each one has its own sheet.</p>${qs.map(([k,q])=>`<button class="ri s3" data-act="nav-q" data-db="${esc(d.id)}" data-q="${esc(q.queryId)}">${esc(q.title||q.queryId)}${dots(q)}<small>${esc(get(q,'question.defined_question')||get(q,'question.vague_question')||'Not defined yet')}</small></button>`).join('')||'<p class="note" style="margin-left:20px">None yet.</p>'}`;
+  return `<div class="crumb">Database</div><div class="head"><div class="grow"><h2>${esc(p.name||d.id)}</h2><div class="note mono" style="margin-top:4px">${esc(d.id)} · ${esc(p.dialect||'sql-server')}</div></div>
+   <div class="acts"><button class="btn pri s3" data-act="new-q" data-db="${esc(d.id)}">+ Ask a new question</button><button class="btn" data-act="copy-db">Copy map for Claude</button><button class="btn ghost red" data-act="del-db">Delete</button></div></div>
+   <section class="tray s1"><div class="th"><h2>Step 1 · Map</h2><span class="kick">${cf}/${tc} tables confirmed · ${jf}/${jc} joins confirmed</span></div>
+   ${guide('A dictionary of every table: what one row means, the unique key, how tables join, and the traps to avoid. Do it once per database; every question reuses it.','The results of the schema queries (they read metadata only, never your data)','Tables, grain, join map, open questions','Copy Step 1 prompt','Don’t have your schema yet? <button class="linkish" data-act="schema">Get the SSMS schema queries</button>, run them, and attach the results to the chat.')}
+   <div class="subnav"><button class="btn sm" data-act="goto-sec" data-s="tables">Tables</button><button class="btn sm" data-act="goto-sec" data-s="joins">Join map</button><button class="btn sm" data-act="goto-sec" data-s="got">Gotchas</button><button class="btn sm" data-act="goto-sec" data-s="q">Questions</button><span style="flex:1"></span><button class="btn sm ghost" data-act="sec-all" data-o="0">Collapse all</button><button class="btn sm ghost" data-act="sec-all" data-o="1">Expand all</button></div>
+   ${sec(d,'tables','Tables',tc?`${cf} of ${tc} confirmed`:'empty',tc>0&&cf===tc,tb)}
+   ${sec(d,'joins','Join map',jc?`${jf} of ${jc} confirmed`:'empty',jc>0&&jf===jc,jb)}
+   ${sec(d,'got','Known gotchas',`${gf} of 7 filled`,gf===7,gb)}
+   ${sec(d,'q','Questions on this database',`${qs.length} question${qs.length===1?'':'s'}`,false,qb)}
+   <div class="next"><span class="note">Map looks right?</span><button class="btn pri s3" data-act="new-q" data-db="${esc(d.id)}">+ Ask a new question</button></div></section>`}
+
+const LENS=[['decision','Decision','Who acts on the answer, and what do they change?','e.g. Trader adds domains to the blocklist'],['grain','Grain','The output has one row per what?','e.g. one row per campaign × domain'],['metric_definition','Metric definitions','Every metric the answer needs, each with its own numerator and denominator',null,null],['comparison','Comparison','Compared against what?','e.g. the campaign’s own average'],['window_thresholds','Window and thresholds','Date range, minimum sample, cohort maturity',null,[['date_range','Date range','e.g. Oct 1–31, 2026'],['min_sample','Minimum sample','e.g. ≥5,000 measurable impressions',1],['cohort_maturity','Cohort maturity','e.g. installs ≥7 days old for D7',1]]],['goal_guardrail','Goal and guardrail','Target to hit, and what must not get worse',null,[['goal','Goal','e.g. viewability above 70%'],['guardrail','Guardrail','e.g. delivery drop under 10%']]]];
+const STEP={2:['Define','Turn the vague ask into a question nobody could misread.'],3:['Design','Plan the CTEs before any code. Choose one approach.'],4:['Write','The T-SQL for your chosen approach.'],5:['Decide','Close the loop: what changes, and did the guardrail hold?']};
+function viewQ(q){normQ(q);const k=S.ctx,st=curStep(k,q),d=S.docs['db__'+q.databaseId];
+  let h=`<div class="crumb"><button data-act="nav-db" data-db="${esc(q.databaseId)}">${esc(d?.payload?.name||q.databaseId)}</button> › Question</div>
+   <div class="head"><div class="grow"><input class="titlein" type="text" id="qtitle" data-p="title" value="${esc(q.title||'')}" placeholder="Name this question" aria-label="Question title"></div>
+   <div class="acts"><button class="btn" data-act="copy-q">Copy all blocks</button><button class="btn ghost red" data-act="del-q">Delete</button></div></div>
+   <div class="tabs" role="tablist"><button class="tab s1 done" data-act="nav-db" data-db="${esc(q.databaseId)}"><span class="tn"><span class="badge">1</span>Map</span><span class="meta">Database setup</span><span class="bar"><i style="width:100%"></i></span></button>
+   ${[2,3,4,5].map(n=>{const[a,b]=score(q,n);return `<button class="tab s${n} ${st===n?'on':''} ${a===b?'done':''}" role="tab" aria-selected="${st===n}" data-act="step" data-n="${n}"><span class="tn"><span class="badge">${a===b?'✓':n}</span>${STEP[n][0]}</span><span class="meta">${a} of ${b} filled</span><span class="bar"><i style="width:${Math.round(a/b*100)}%"></i></span></button>`}).join('')}</div>
+   <section class="tray s${st}"><div class="th"><div><h2>Step ${st} · ${STEP[st][0]}</h2><div class="note" style="margin-top:4px">${STEP[st][1]}</div></div><span class="filled">${score(q,st)[0]} of ${score(q,st)[1]} filled</span></div>`;
+  h+=[null,null,stepDefine,stepDesign,stepWrite,stepDecide][st](q);
+  h+=`<div class="next">${st>2?`<button class="btn" data-act="step" data-n="${st-1}">← ${STEP[st-1][0]}</button>`:`<button class="btn" data-act="nav-db" data-db="${esc(q.databaseId)}">← Map</button>`}${st<5?`<button class="btn pri s${st+1}" data-act="step" data-n="${st+1}">Next: ${STEP[st+1][0]} →</button>`:`<span class="note">Last step. Copy all blocks to keep a record or reuse it.</span>`}</div></section>`;
+  return h}
+function metricsCard(q,i){const ms=get(q,'question.lenses.metrics')||[];
+  return `<div class="card" style="grid-column:1/-1"><h3><span class="n">${i+1}</span>Metric definitions</h3><p class="q">One block per metric the answer needs, including helper metrics like bid rate. For a plain count or sum, write the column as the numerator and “N/A: a count” as the denominator.</p>
+   <div class="mgrid">${ms.map((m,j)=>`<div class="metric"><div class="mh"><input type="text" class="mname" data-p="question.lenses.metrics.${j}.name" value="${esc(m.name||'')}" placeholder="Metric name, e.g. Bid rate" aria-label="Metric ${j+1} name"><button class="btn sm ghost red" data-act="del-metric" data-i="${j}" aria-label="Remove metric ${j+1}">Remove</button></div>
+     ${fld(q,`question.lenses.metrics.${j}.numerator`,'Numerator','','e.g. SUM(bids)')}${fld(q,`question.lenses.metrics.${j}.denominator`,'Denominator','','e.g. SUM(eligible_requests)')}${fld(q,`question.lenses.metrics.${j}.exclusions`,'Exclusions for this metric','','e.g. hours with zero eligible requests',{opt:1})}</div>`).join('')||'<p class="note" style="margin:0">No metrics yet. Add the main one first, then the helpers that explain it.</p>'}</div>
+   <div class="acts" style="margin:12px 0 4px"><button class="btn sm" data-act="add-metric">+ Add metric</button></div>
+   ${fld(q,'question.lenses.shared_exclusions','Exclusions for every metric','Rows no metric should ever count','e.g. test line items; days outside the flight',{opt:1})}</div>`}
+function stepDefine(q){const mo=get(q,'question.mock_output')||{columns:[],rows:[]};
+  return guide('Run the vague ask through the Six Lenses. You end with one precise question, a sketch of the result table, and the assumptions you made.','The vague question in plain words','Six Lenses, defined question, mock table','Copy Step 2 prompt')+
+  `<div class="group"><h3>The vague question</h3><p class="gh">Exactly as the stakeholder asked it. Don’t clean it up.</p>${fld(q,'question.vague_question','As asked','','e.g. Which sites are wasting our money on viewability?')}</div>
+   <div class="group"><h3>The Six Lenses</h3><p class="gh">Fill each one. If a lens doesn’t apply, write “N/A: reason” rather than leaving it blank.</p>
+   <div class="grid">${LENS.map(([k,l,hint,ph,subs],i)=>k==='metric_definition'?metricsCard(q,i):`<div class="card"><h3><span class="n">${i+1}</span>${esc(l)}</h3><p class="q">${esc(hint)}</p>${subs?subs.map(([s,sl,sp,o])=>fld(q,`question.lenses.${k}.${s}`,sl,'',sp,{opt:o})).join(''):fld(q,`question.lenses.${k}`,l,'',ph,{rows:3})}</div>`).join('')}</div></div>
+   <div class="group"><h3>Defined question</h3><p class="gh">One or two sentences a stranger could turn into SQL without asking anything.</p>${fld(q,'question.defined_question','Query-ready question','','e.g. For Oct 2026, which domains had viewability 15+ points below their campaign…',{rows:3})}</div>
+   <div class="group"><h3>Mock output table</h3><p class="gh">2–3 fake rows. If the decision-maker can’t act on this table, go back to the lenses.</p><div class="card">
+   ${S.editMock?`<textarea data-mock="1" rows="6" class="mono" placeholder="column_a | column_b&#10;value | value">${esc([mo.columns||[]].concat(mo.rows||[]).map(r=>r.join(' | ')).join('\n'))}</textarea><p class="note">First line is the header. Separate cells with |</p>`
+   :(mo.columns||[]).length?`<div class="scroll"><table><thead><tr>${mo.columns.map(c=>`<th class="mono">${esc(c)}</th>`).join('')}</tr></thead><tbody>${(mo.rows||[]).map(r=>`<tr>${r.map(c=>`<td class="mono">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<p class="note" style="margin:0">No mock table yet.</p>'}
+   <div class="acts" style="margin-top:10px"><button class="btn sm" data-act="tog-mock">${S.editMock?'Done editing':'Edit table'}</button></div></div></div>
+   <div class="group"><h3>Assumptions and open questions</h3><p class="gh">Turn hidden guesses into ones you can check. Open questions must be answered before Design.</p><div class="grid">${fld(q,'question.assumptions','Assumptions','One per line','e.g. Measurable impressions are the right denominator',{list:1,rows:4,opt:1})}${fld(q,'question.open_questions','Open questions','One per line','e.g. Should high-CTR domains be protected?',{list:1,rows:4,opt:1})}</div></div>`}
+const TBL_ICON='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1.5 6.5h13M1.5 10h13M6 6.5v7" stroke="currentColor" stroke-width="1.5"/></svg>';
+function sampleTbl(sm){const cols=(sm&&sm.columns)||[],rows=(sm&&sm.rows)||[];if(!cols.length)return '';
+  return `<div class="smpwrap"><div class="smph">Sample output · ${rows.length} row${rows.length===1?'':'s'}</div><div class="scroll"><table class="mini"><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${(r||[]).map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="note" style="margin:4px 0 0">Illustrative rows, not real data.</p></div>`}
+function stepDesign(q){const des=q.design||{},sel=q.selected||'',ap=des.approaches||[];
+  let h=guide('Three ways to build the query, each as a chain of CTEs. Every CTE says why it exists, which functions it uses and what they beat, and what one row means after it runs.','Your defined question from Step 2','Three approaches with trade-offs and a verdict','Copy Step 3 prompt');
+  h+=`<div class="group"><h3>Approaches</h3><p class="gh">${sel?`You picked <b>${esc(sel)}</b>. Step 4 will follow it.`:'Read the trade-offs, then press “Use this approach” on one.'}</p>`;
+  if(!ap.length)h+=`<div class="card"><p class="note" style="margin:0">No approaches yet. Copy the Step 3 prompt, then paste Claude’s design block here.</p></div>`;
+  else h+=`<div class="grid">${ap.map(a=>`<article class="appr ${sel===a.id?'sel':''}"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="letter">${esc(a.id)}</span><h3 style="flex:1">${esc(a.name)}</h3>${des.recommended===a.id?'<span class="tag rec">★ recommended</span>':''}</div>
+    <p style="margin:0">${esc(a.summary)}</p>
+    ${(a.ctes||[]).map((c,ci)=>{const sk=S.ctx+':'+a.id+':'+ci,hs=c.sample&&(c.sample.columns||[]).length,op=hs&&S.openSmp.includes(sk);return `<div class="cte${op?' smp-open':''}">${hs?`<button class="smpbtn" data-act="smp" data-k="${esc(sk)}" title="${op?'Hide':'Show'} sample output" aria-label="${op?'Hide':'Show'} sample output for ${esc(c.name)}" aria-expanded="${op}">${TBL_ICON}</button>`:''}<span class="chip c-cte">${esc(c.name)}</span><p>${esc(c.purpose)}</p>${c.how?`<p class="note">${esc(c.how)}</p>`:''}<div>${chips(c.tables,'c-tbl')}</div>${(c.functions||[]).map(f=>`<div class="fnline"><span class="chip c-fn">${esc(f.name)}</span> ${esc(f.why)}${f.beats?` <em>Beats ${esc(f.beats)}</em>`:''}</div>`).join('')}<div class="grainl">After this, one row = <b>${esc(c.grain_after||'?')}</b></div>${op?sampleTbl(c.sample):''}</div>`}).join('')}
+    <div class="pc">${a.pros&&a.pros.length?`<div><b style="color:var(--s5)">Pros</b>${list(a.pros)}</div>`:''}${a.cons&&a.cons.length?`<div><b style="color:var(--warn)">Cons</b>${list(a.cons)}</div>`:''}</div>
+    ${a.best_when?`<p class="note" style="margin:0"><b>Best when:</b> ${esc(a.best_when)}</p>`:''}
+    <button class="btn ${sel===a.id?'':'pri'}" data-act="select" data-id="${esc(a.id)}" style="margin-top:auto">${sel===a.id?'✓ Selected':'Use this approach'}</button></article>`).join('')}</div>`;
+  h+=`</div><div class="group"><h3>Verdict</h3><p class="gh">Which approach fits this problem, and when the others would win.</p>${fld(q,'design.verdict','Verdict','','e.g. B, because a fixed threshold punishes campaigns that are low everywhere',{rows:3})}</div>`;
+  return h}
+function stepWrite(q){const sql=get(q,'query.sql')||'',H=hl(q.query?sql:'');
+  const spot=(mp,cls,pre,title)=>`<div><h4>${title} <span class="note">(${mp.size})</span></h4>${[...mp].map(([k,n])=>{const kk=pre==='fn:'?pre+k:pre+k.toLowerCase();return `<button class="chip ${cls} ${S.hl===kk?'on':''}" data-act="spot" data-k="${esc(kk)}">${esc(k)}<sup>${n}</sup></button>`}).join('')||'<span class="note">none</span>'}</div>`;
+  return guide(`The SQL for ${q.selected?`approach <b>${esc(q.selected)}</b>`:'your chosen approach'}. Colours show what everything is: orange functions, blue tables, violet CTEs. Click any name in the bottom panel to light up everywhere it’s used.`,'Your approach choice from Step 3','T-SQL, a walkthrough, Function Cards','Copy Step 4 prompt','Function Cards in the block are added to your library automatically.')+
+  `<div class="sqlwrap"><div class="sqlbar"><div class="legend"><span style="color:var(--fn)">Functions</span><span style="color:var(--tbl)">Tables</span><span style="color:var(--cte)">CTEs</span><span style="color:var(--str)">Strings</span></div><div class="acts"><button class="btn sm" data-act="tog-sql">${S.editSql?'Done editing':'Edit SQL'}</button><button class="btn sm" data-act="copy-sql">Copy SQL</button></div></div>
+   ${S.editSql?`<textarea class="sqlin" data-p="query.sql" spellcheck="false" placeholder="Paste or write T-SQL here">${esc(sql)}</textarea>`:`<pre class="sql">${H.html||'<span class="t-com">-- No SQL yet. Paste Claude’s Step 4 block, or press Edit SQL to paste it yourself.</span>'}</pre>`}
+   <div class="spot">${spot(H.cts,'c-cte','cte:','CTEs')}${spot(H.tbls,'c-tbl','tbl:','Tables')}${spot(H.fns,'c-fn','fn:','Functions')}</div></div>
+   <div class="group"><h3>How to read this query</h3><p class="gh">A plain-words walk through the CTEs, in order.</p>${fld(q,'query.how_to_read','Walkthrough','One point per line','e.g. base_delivery keeps only real campaigns in the window',{list:1,rows:5})}
+   ${(get(q,'query.function_cards')||[]).length?`<p class="note">Function Cards from this query: ${q.query.function_cards.map(c=>`<button class="linkish" data-act="go-card" data-n="${esc(c.name)}">${esc(c.name)}</button>`).join(', ')}</p>`:''}</div>`}
+function stepDecide(q){return guide('Go back to Lens 1. Who acts, what exactly do they change, and did the guardrail hold? No results yet? Ask Claude for “if X, do Y” decision rules.','Query results, or a summary of them','The answer, the action, the guardrail check','Copy Step 5 prompt')+
+  `<div class="group"><h3>The answer</h3><p class="gh">One sentence a stakeholder can repeat.</p>${fld(q,'decision.answer','Answer','','e.g. 12 domains sit 15+ points below their campaign, holding 9% of spend',{rows:2})}</div>
+   <div class="group"><h3>The action</h3><p class="gh">Which lever, which direction, roughly how much.</p><div class="grid">${fld(q,'decision.decision_owner','Decision owner','','e.g. Programmatic trader')}${fld(q,'decision.confidence','Confidence','high, medium or low','e.g. medium')}</div>${fld(q,'decision.recommended_action','Recommended action','','e.g. Block the top 8 by spend; watch 4 high-CTR domains',{rows:3})}</div>
+   <div class="group"><h3>Guardrail and caveats</h3><p class="gh">Did the metric that mustn’t get worse hold? What could make this wrong?</p>${fld(q,'decision.guardrail_check','Guardrail check','','e.g. Projected delivery drop 4%, within the 10% limit',{rows:2})}<div class="grid">${fld(q,'decision.caveats','Caveats','One per line','e.g. Only one month of data',{list:1,rows:3,opt:1})}${fld(q,'decision.next_question','Next question','The follow-up this result raises','e.g. Does blocked spend move to better domains?',{rows:3,opt:1})}</div></div>`}
+
+const CATS=['aggregate','window','date/time','conditional','join','string','math/safe','clause'];
+function viewLib(){return `<div class="crumb">Reference</div><div class="head"><div class="grow"><h2>Function Cards</h2><p class="note" style="margin:6px 0 0">Every function choice from your queries: when to use it, what it beats, and the mistake to avoid. Cards arrive with each Step 4 block.</p></div></div>
+  <div class="grid" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr);margin-bottom:18px"><input type="search" id="libq" placeholder="Search by name or idea, e.g. divide by zero" value="${esc(S.libQ)}" aria-label="Search cards"><select id="libcat" aria-label="Category"><option value="">All categories</option>${CATS.map(c=>`<option ${S.libCat===c?'selected':''}>${c}</option>`).join('')}</select></div><div id="libgrid" class="lib"></div>`}
+function renderLibGrid(){const el=$('#libgrid');if(!el)return;const q=S.libQ.toLowerCase();
+  const cs=cards().filter(([,c])=>(!S.libCat||String(c.category).toLowerCase()===S.libCat)&&(!q||JSON.stringify(c).toLowerCase().includes(q)));
+  el.innerHTML=cs.map(([k,c])=>`<article class="card fc s4"><div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span class="chip c-fn" style="font-size:15px">${esc(c.name)}</span><span class="tag">${esc(c.category||'uncategorised')}</span></div>
+   <p style="margin:10px 0 0;font-weight:600">${esc(c.what)}</p><dl>${c.use_when?`<dt>Use when</dt><dd>${esc(c.use_when)}</dd>`:''}${c.beats?`<dt>Beats</dt><dd>${esc(c.beats)}</dd>`:''}${c.common_mistake?`<dt>Common mistake</dt><dd>${esc(c.common_mistake)}</dd>`:''}
+   ${c.pattern?`<dt>T-SQL pattern</dt><dd><pre>${hl(c.pattern).html}</pre></dd>`:''}${c.dialect_notes?`<dt>Dialect notes</dt><dd>${esc(c.dialect_notes)}</dd>`:''}
+   ${(c.seen_in||[]).length?`<dt>Seen in</dt><dd>${c.seen_in.map(r=>`<button class="linkish" data-act="seen" data-r="${esc(r)}">${esc(r)}</button>`).join(', ')}</dd>`:''}</dl>
+   <button class="btn sm ghost red" data-act="del-card" data-k="${esc(k)}" style="margin-top:8px">Delete card</button></article>`).join('')||`<div class="card"><p class="note" style="margin:0">${cards().length?'No cards match.':'No cards yet. They arrive with each Step 4 query block.'}</p></div>`}
+
+/* ---------- import / export ---------- */
+function parseBlocks(text){const out=[],errs=[],re=/```\s*crusher\s*\n([\s\S]*?)```/gi;let m;while((m=re.exec(text)))out.push(m[1]);
+  if(!out.length)out.push(text.trim().replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,''));
+  const objs=[];out.forEach((s,i)=>{try{const o=JSON.parse(s);(Array.isArray(o)?o:[o]).forEach(x=>objs.push(x))}catch(e){errs.push(`Block ${i+1}: not valid JSON (${e.message})`)}});return{objs,errs}}
+function ensureDb(id){if(!S.docs['db__'+id])put('db__'+id,{kind:'database',id,payload:{name:id,description:'Created from an imported query block. Import this database’s Step 1 block to fill it in.',dialect:'sql-server',version:'',tables:[],joins:[],gotchas:{},open_questions:[]}},true)}
+function mergeCard(c,ref){const k='fc__'+slug(c.name);const ex=S.docs[k]?clone(S.docs[k]):{kind:'card',seen_in:[]};
+  ['name','category','what','use_when','beats','common_mistake','pattern','dialect_notes'].forEach(f=>{if(!ex[f]&&c[f])ex[f]=c[f]});
+  if(!ex.seen_in.includes(ref))ex.seen_in.push(ref);put(k,ex,true)}
+function applyBlock(b,log){
+  if(b&&b.crusher_backup&&b.docs){let n=0;for(const[id,d]of Object.entries(b.docs)){if(/^[A-Za-z0-9_\-.~:@+]+$/.test(id)&&d&&d.kind){put(id,d,true);n++}}log.push(`Restored ${n} items from backup`);return}
+  if(!b||!b.type||typeof b.payload!=='object'){log.push('Skipped a block with no type or payload');return}
+  const dbid=slug(b.database_id||'untitled-db'),dk='db__'+dbid;
+  if(b.type==='database'){const p=clone(b.payload);p.gotchas=p.gotchas||{};const prev=get(S.docs[dk]||{},'payload.gotchas')||{};for(const k in prev)if(prev[k]&&!p.gotchas[k])p.gotchas[k]=prev[k];
+    put(dk,{kind:'database',id:dbid,payload:p},true);log.push(`Step 1 map saved: ${p.name||dbid}`);S.sel={view:'db',db:dbid};return}
+  ensureDb(dbid);const qid=slug(b.query_id||'q01-untitled'),k=qKey(dbid,qid);
+  const q=S.docs[k]?clone(S.docs[k]):{kind:'query',databaseId:dbid,queryId:qid,title:'',selected:''};const p=clone(b.payload);
+  if(b.type==='question'){q.question=p;normQ(q);q.title=q.title||p.title||'';log.push(`Step 2 saved: ${p.title||qid}`)}
+  else if(b.type==='design'){q.design=p;if(p.selected)q.selected=p.selected;log.push(`Step 3 saved: ${(p.approaches||[]).length} approaches`)}
+  else if(b.type==='query'){q.query=p;if(p.approach_id&&!q.selected)q.selected=p.approach_id;(p.function_cards||[]).forEach(c=>c&&c.name&&mergeCard(c,`${dbid}/${qid}`));log.push(`Step 4 saved, ${(p.function_cards||[]).length} Function Cards added to the library`)}
+  else if(b.type==='decision'){q.decision=p;log.push('Step 5 saved')}
+  else{log.push(`Skipped unknown type “${b.type}”`);return}
+  put(k,q,true);S.steps[k]={question:2,design:3,query:4,decision:5}[b.type];S.sel={view:'q',db:dbid,q:qid}}
+const fence=o=>'```crusher\n'+JSON.stringify(o,null,2)+'\n```';
+function dbBlock(d){return fence({crusher_version:1,type:'database',database_id:d.id,payload:d.payload||{}})}
+function qBlocks(q){const out=[];const base={crusher_version:1,database_id:q.databaseId,query_id:q.queryId};
+  if(q.question)out.push(fence({...base,type:'question',payload:q.question}));if(q.design)out.push(fence({...base,type:'design',payload:{...q.design,selected:q.selected||''}}));
+  if(q.query)out.push(fence({...base,type:'query',payload:q.query}));if(q.decision)out.push(fence({...base,type:'decision',payload:q.decision}));return out.join('\n\n')}
+async function copy(text,label){try{await navigator.clipboard.writeText(text);toast(label||'Copied')}catch(e){modal(`<h3>Copy this</h3><p class="note">Your browser blocked the clipboard. Select all and copy.</p><textarea readonly id="cpy">${esc(text)}</textarea><div class="acts" style="margin-top:12px"><button class="btn" data-act="close">Close</button></div>`);setTimeout(()=>{const t=$('#cpy');t&&t.select()},50)}}
+
+
+function askPrompt(){const s=S.sel;
+  if(s.view==='db'){const d=S.docs[S.ctx];const has1=(d.payload?.tables||[]).length;
+    return has1?`Use the Golden SQL Order skill. Step 1: here is my corrected database map. Please re-check it and re-issue the database block.\n\n${dbBlock(d)}`:`Use the Golden SQL Order skill. Step 1: map this database.\n\nDatabase: ${d.payload?.name||d.id}\nWhat it is: [one or two lines]\n\n[paste schema, table list, DDL or sample rows here]`}
+  const q=S.docs[S.ctx],st=curStep(S.ctx,q),d=S.docs['db__'+q.databaseId]||{id:q.databaseId},base={crusher_version:1,database_id:q.databaseId,query_id:q.queryId};
+  const ctx=[dbBlock(d)];if(st>2&&q.question)ctx.push(fence({...base,type:'question',payload:q.question}));if(st>3&&q.design)ctx.push(fence({...base,type:'design',payload:{...q.design,selected:q.selected||''}}));if(st>4&&q.query)ctx.push(fence({...base,type:'query',payload:q.query}));
+  const head={2:`Use the Golden SQL Order skill. Step 2: define this question (query_id ${q.queryId}).\n\nQuestion: ${get(q,'question.vague_question')||q.title||'[type the vague question]'}`,
+    3:`Use the Golden SQL Order skill. Step 3: design the query for this defined question (query_id ${q.queryId}). Give me three approaches.`,
+    4:`Use the Golden SQL Order skill. Step 4: write the SQL using approach ${q.selected||'[A/B/C]'} (query_id ${q.queryId}).`,
+    5:`Use the Golden SQL Order skill. Step 5: decide (query_id ${q.queryId}).\n\nResults:\n[paste results or a summary here, or say "no results yet: give me decision rules"]`}[st];
+  return head+'\n\n'+ctx.join('\n\n')}
+
+const SCHEMA_Q=[
+['0. Version','Decides which functions Claude can use.',"SELECT @@VERSION AS sql_server_version;"],
+['1. Tables with row counts and size','The CASE WHEN stops each index being counted as extra rows.',"SELECT s.name AS schema_name, t.name AS table_name,\n       SUM(CASE WHEN ps.index_id IN (0,1) THEN ps.row_count END) AS row_count,\n       CAST(SUM(ps.reserved_page_count) * 8.0 / 1024 / 1024 AS DECIMAL(10,2)) AS size_gb\nFROM sys.dm_db_partition_stats AS ps\nJOIN sys.tables AS t ON ps.object_id = t.object_id\nJOIN sys.schemas AS s ON t.schema_id = s.schema_id\nGROUP BY s.name, t.name\nORDER BY size_gb DESC;"],
+['2. Columns with types and descriptions','The backbone of the table dictionary. Descriptions are often empty, and that’s fine.',"SELECT c.TABLE_SCHEMA, c.TABLE_NAME, c.ORDINAL_POSITION, c.COLUMN_NAME, c.DATA_TYPE,\n       c.CHARACTER_MAXIMUM_LENGTH, c.IS_NULLABLE, CAST(ep.value AS NVARCHAR(500)) AS description\nFROM INFORMATION_SCHEMA.COLUMNS AS c\nLEFT JOIN sys.extended_properties AS ep\n  ON ep.class = 1 AND ep.name = 'MS_Description'\n AND ep.major_id = OBJECT_ID(QUOTENAME(c.TABLE_SCHEMA) + '.' + QUOTENAME(c.TABLE_NAME))\n AND ep.minor_id = COLUMNPROPERTY(OBJECT_ID(QUOTENAME(c.TABLE_SCHEMA) + '.' + QUOTENAME(c.TABLE_NAME)), c.COLUMN_NAME, 'ColumnId')\nORDER BY c.TABLE_SCHEMA, c.TABLE_NAME, c.ORDINAL_POSITION;"],
+['3. Declared keys (the join map)','Primary keys show what makes a row unique; foreign keys show which tables connect. Empty results just mean the keys aren’t declared.',"SELECT tc.TABLE_SCHEMA, tc.TABLE_NAME, tc.CONSTRAINT_TYPE, kcu.COLUMN_NAME, kcu.ORDINAL_POSITION\nFROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS AS tc\nJOIN INFORMATION_SCHEMA.KEY_COLUMN_USAGE AS kcu\n  ON tc.CONSTRAINT_NAME = kcu.CONSTRAINT_NAME AND tc.TABLE_SCHEMA = kcu.TABLE_SCHEMA\nWHERE tc.CONSTRAINT_TYPE IN ('PRIMARY KEY','UNIQUE')\nORDER BY tc.TABLE_NAME, kcu.ORDINAL_POSITION;\n\nSELECT OBJECT_SCHEMA_NAME(fk.parent_object_id) + '.' + OBJECT_NAME(fk.parent_object_id) AS from_table, cp.name AS from_column,\n       OBJECT_SCHEMA_NAME(fk.referenced_object_id) + '.' + OBJECT_NAME(fk.referenced_object_id) AS to_table, cr.name AS to_column\nFROM sys.foreign_key_columns AS fk\nJOIN sys.columns AS cp ON cp.object_id = fk.parent_object_id AND cp.column_id = fk.parent_column_id\nJOIN sys.columns AS cr ON cr.object_id = fk.referenced_object_id AND cr.column_id = fk.referenced_column_id;"],
+['Later: check a proposed grain','Run after Claude proposes “one row = …”. Equal counts confirm the grain. Swap in your columns and one date.',"SELECT COUNT(*) AS row_count,\n       COUNT(DISTINCT CONCAT(line_item_id, '|', domain, '|', report_date)) AS distinct_keys\nFROM dbo.impressions_daily\nWHERE report_date = '2026-10-01';"]];
+const FILTER_Q="-- Type your tables once\nDECLARE @tables TABLE (table_name SYSNAME PRIMARY KEY);\nINSERT INTO @tables VALUES ('orders'), ('customers'), ('order_items');\n\n-- 0. Version\nSELECT @@VERSION AS sql_server_version;\n\n-- 1. Row counts\nSELECT s.name AS schema_name, t.name AS table_name,\n       SUM(CASE WHEN ps.index_id IN (0, 1) THEN ps.row_count END) AS row_count\nFROM sys.dm_db_partition_stats AS ps\nJOIN sys.tables  AS t ON ps.object_id = t.object_id\nJOIN sys.schemas AS s ON t.schema_id = s.schema_id\nWHERE t.name IN (SELECT table_name FROM @tables)\nGROUP BY s.name, t.name;\n\n-- 2. Columns\nSELECT c.TABLE_SCHEMA, c.TABLE_NAME, c.ORDINAL_POSITION, c.COLUMN_NAME,\n       c.DATA_TYPE, c.CHARACTER_MAXIMUM_LENGTH, c.IS_NULLABLE\nFROM INFORMATION_SCHEMA.COLUMNS AS c\nWHERE c.TABLE_NAME IN (SELECT table_name FROM @tables)\nORDER BY c.TABLE_NAME, c.ORDINAL_POSITION;\n\n-- 3a. Primary and unique keys\nSELECT tc.TABLE_NAME, tc.CONSTRAINT_TYPE, kcu.COLUMN_NAME, kcu.ORDINAL_POSITION\nFROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS AS tc\nJOIN INFORMATION_SCHEMA.KEY_COLUMN_USAGE AS kcu\n  ON tc.CONSTRAINT_NAME = kcu.CONSTRAINT_NAME AND tc.TABLE_SCHEMA = kcu.TABLE_SCHEMA\nWHERE tc.CONSTRAINT_TYPE IN ('PRIMARY KEY', 'UNIQUE')\n  AND tc.TABLE_NAME IN (SELECT table_name FROM @tables)\nORDER BY tc.TABLE_NAME, kcu.ORDINAL_POSITION;\n\n-- 3b. Foreign keys touching these tables\nSELECT OBJECT_NAME(fk.parent_object_id) AS from_table, cp.name AS from_column,\n       OBJECT_NAME(fk.referenced_object_id) AS to_table, cr.name AS to_column\nFROM sys.foreign_key_columns AS fk\nJOIN sys.columns AS cp ON cp.object_id = fk.parent_object_id     AND cp.column_id = fk.parent_column_id\nJOIN sys.columns AS cr ON cr.object_id = fk.referenced_object_id AND cr.column_id = fk.referenced_column_id\nWHERE OBJECT_NAME(fk.parent_object_id)     IN (SELECT table_name FROM @tables)\n   OR OBJECT_NAME(fk.referenced_object_id) IN (SELECT table_name FROM @tables);";
+function schemaModal(){modal(`<h3>Get your schema from SSMS</h3><p class="note">In SSMS, open <b>New Query</b> and pick your database in the dropdown at the top-left. Run each query, then right-click the results and choose <b>Save Results As…</b> (CSV). Attach the files to your Step 1 chat. These read metadata only, never your data. Check your client-data policy before also sharing sample rows (<span class="mono">SELECT TOP 5 * FROM dbo.table;</span>).</p>
+  ${SCHEMA_Q.map((q,i)=>`<div class="card" style="margin-top:14px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><h4>${esc(q[0])}</h4><button class="btn sm" data-act="copy-schema" data-i="${i}">Copy</button></div><p class="note" style="margin:4px 0 8px">${esc(q[1])}</p><pre class="sql" style="margin:0;min-height:0;font-size:12.5px">${hl(q[2]).html}</pre></div>`).join('')}
+  <h3 style="margin-top:26px">When querying from a defined set of tables</h3>
+  <p class="note" style="margin:6px 0 0">Use this when you only need a few tables out of a large database, for example in an interview. Replace the names on the <span class="mono">INSERT</span> line, then select the <b>whole script</b> and run it at once (F5): the table list only exists while the script runs. You get five small result grids. Foreign keys include links to tables outside your list, so you can spot a lookup table you might also need.</p>
+  <div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><h4>Filtered schema script</h4><button class="btn sm" data-act="copy-filter">Copy</button></div><pre class="sql" style="margin:8px 0 0;min-height:0;font-size:12.5px">${hl(FILTER_Q).html}</pre></div>
+  <div class="acts" style="margin-top:16px"><button class="btn" data-act="close">Close</button></div>`)}
+/* ---------- modal ---------- */
+function modal(h){$('#mbox').innerHTML=h;$('#modal').classList.add('open');const f=$('#mbox').querySelector('textarea,input');f&&f.focus()}
+function closeModal(){$('#modal').classList.remove('open');$('#mbox').innerHTML=''}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+function confirmBox(text,cb){S.onYes=cb;modal(`<h3>${esc(text)}</h3><p class="note">This can’t be undone.</p><div class="acts" style="margin-top:14px"><button class="btn red" data-act="yes">Delete</button><button class="btn" data-act="close">Cancel</button></div>`)}
+function askName(title,ph,cb){S.onName=cb;modal(`<h3>${esc(title)}</h3><form id="nameform"><input type="text" id="namein" placeholder="${esc(ph)}" style="margin-top:14px"><div class="acts" style="margin-top:14px"><button class="btn pri s3" type="submit">Create</button><button class="btn" type="button" data-act="close">Cancel</button></div></form>`)}
+document.addEventListener('submit',e=>{if(e.target.id==='nameform'){e.preventDefault();const v=$('#namein').value.trim();if(v){closeModal();S.onName(v)}}});
+
+/* ---------- sample ---------- */
+function sample(){const D='sample-programmatic',Q='q01-low-viewability-domains',ref=`${D}/${Q}`;
+  const sql=`DECLARE @start_date DATE = '2026-10-01';
+DECLARE @end_date DATE = '2026-10-31';
+DECLARE @min_measurable INT = 5000;
+
+WITH base_delivery AS (
+  -- grain: one row = line item x domain x day (real campaigns only)
+  SELECT i.report_date, l.campaign_id, i.domain,
+         i.measurable_impressions, i.viewable_impressions, i.spend_usd
+  FROM dbo.impressions_daily AS i
+  JOIN dbo.line_items AS l ON i.line_item_id = l.line_item_id
+  WHERE i.report_date >= @start_date
+    AND i.report_date < DATEADD(DAY, 1, @end_date)
+    AND l.is_test = 0
+),
+domain_totals AS (
+  -- grain: one row = campaign x domain
+  SELECT campaign_id, domain,
+         SUM(CAST(measurable_impressions AS BIGINT)) AS measurable,
+         SUM(CAST(viewable_impressions AS BIGINT)) AS viewable,
+         SUM(spend_usd) AS spend_usd,
+         SUM(viewable_impressions) * 1.0 / NULLIF(SUM(measurable_impressions), 0) AS viewability
+  FROM base_delivery
+  GROUP BY campaign_id, domain
+  HAVING SUM(measurable_impressions) >= @min_measurable
+),
+campaign_benchmark AS (
+  -- grain: one row = campaign
+  SELECT campaign_id,
+         SUM(viewable) * 1.0 / NULLIF(SUM(measurable), 0) AS campaign_viewability
+  FROM domain_totals
+  GROUP BY campaign_id
+)
+SELECT d.campaign_id, d.domain, d.measurable,
+       ROUND(d.viewability, 3) AS viewability,
+       ROUND(b.campaign_viewability, 3) AS campaign_viewability,
+       ROUND(d.viewability - b.campaign_viewability, 3) AS gap,
+       ROUND(d.spend_usd, 2) AS spend_usd
+FROM domain_totals AS d
+JOIN campaign_benchmark AS b ON d.campaign_id = b.campaign_id
+WHERE d.viewability < b.campaign_viewability - 0.15
+ORDER BY d.spend_usd DESC;`;
+  const blocks=[{crusher_version:1,type:'database',database_id:D,payload:{name:'Sample: programmatic delivery',description:'Sample data. Daily DSP delivery by line item and domain, with a line-item lookup table. Use it to see how each step fills in.',dialect:'sql-server',version:'SQL Server 2019 (sample)',
+    tables:[{name:'impressions_daily',schema:'dbo',description:'Delivery and viewability measurement exported from the DSP.',row_represents:'one line item × one domain × one day',unique_key:['report_date','line_item_id','domain'],grain_status:'confirmed',columns:[{name:'report_date',type:'DATE',description:'Delivery date',notes:'Advertiser time zone (US Eastern)'},{name:'line_item_id',type:'VARCHAR(50)',description:'DSP line item',notes:'Join key to line_items'},{name:'domain',type:'NVARCHAR(255)',description:'Site or app bundle',notes:'Lowercased'},{name:'impressions',type:'INT',description:'Served impressions',notes:''},{name:'measurable_impressions',type:'INT',description:'Impressions the vendor could measure',notes:'Viewability denominator'},{name:'viewable_impressions',type:'INT',description:'MRC-viewable impressions',notes:'Viewability numerator'},{name:'spend_usd',type:'DECIMAL(12,4)',description:'Media cost',notes:'USD'}]},
+      {name:'line_items',schema:'dbo',description:'Line item settings.',row_represents:'one line item',unique_key:['line_item_id'],grain_status:'proposed',columns:[{name:'line_item_id',type:'VARCHAR(50)',description:'DSP line item',notes:'Primary key'},{name:'campaign_id',type:'VARCHAR(50)',description:'Parent campaign',notes:''},{name:'line_item_name',type:'NVARCHAR(255)',description:'Name in the DSP',notes:''},{name:'is_test',type:'BIT',description:'Test flag',notes:'Exclude 1'}]}],
+    joins:[{from:'impressions_daily.line_item_id',to:'line_items.line_item_id',cardinality:'N:1',confidence:'high',fan_out_risk:'None: each delivery row matches one line item',status:'confirmed'}],
+    gotchas:{time_zones:'impressions_daily.report_date is US Eastern',attribution_windows:'',currency:'All spend in USD',late_arriving_data:'Last 2 days restate',test_campaigns_to_exclude:'line_items.is_test = 1',other:''},open_questions:['Is line_items one row per line item, or one row per flight change?']}},
+   {crusher_version:1,type:'question',database_id:D,query_id:Q,payload:{title:'Low-viewability domains wasting spend',vague_question:'Which sites are wasting our money on viewability?',
+    lenses:{decision:'Trader adds domains to the line-item blocklist',grain:'One row per campaign × domain',metrics:[{name:'Viewability',numerator:'SUM(viewable_impressions)',denominator:'SUM(measurable_impressions), not all impressions',exclusions:'Domains under 5,000 measurable impressions'},{name:'Campaign viewability (benchmark)',numerator:'Viewable impressions across the campaign',denominator:'Measurable impressions across the campaign',exclusions:''},{name:'Spend',numerator:'SUM(spend_usd)',denominator:'N/A: a sum',exclusions:''}],shared_exclusions:'Test line items (is_test = 1)',comparison:'The campaign’s own overall viewability',window_thresholds:{date_range:'Oct 1–31, 2026',min_sample:'5,000 measurable impressions per domain',cohort_maturity:'N/A: no cohort metric'},goal_guardrail:{goal:'Lift campaign viewability above 70%',guardrail:'Daily delivery must not fall more than 10%'}},
+    defined_question:'For October 2026, which domains in each campaign had viewability (viewable ÷ measurable) at least 15 points below that campaign’s average, with ≥5,000 measurable impressions, ranked by spend?',
+    mock_output:{columns:['campaign_id','domain','viewability','campaign_viewability','gap','spend_usd'],rows:[['c_101','example-news.com','0.41','0.68','-0.27','1840.20'],['c_101','puzzle-app.io','0.49','0.68','-0.19','960.75']]},
+    assumptions:['Measurable impressions are the right denominator for every vendor','A 15-point gap is material enough to block'],open_questions:['Should high-CTR domains be protected from blocking?']}},
+   {crusher_version:1,type:'design',database_id:D,query_id:Q,payload:{recommended:'B',verdict:'B fits: a fixed threshold punishes campaigns that are low everywhere, while a benchmark finds domains worse than their own campaign. Use A for a quick global screen, C when the budget to re-allocate matters more than the gap.',selected:'B',
+    approaches:[{id:'A',name:'Fixed threshold',summary:'Aggregate to domain and keep those under a fixed viewability line.',ctes:[{name:'base_delivery',purpose:'Filter dates and test line items',how:'Join delivery to line items, filter early on the partition column',tables:['dbo.impressions_daily','dbo.line_items'],functions:[{name:'DATEADD',why:'Half-open range: >= start AND < the day after end',beats:'BETWEEN, which misses times on the last day of a DATETIME column'}],grain_after:'line item × domain × day'},{name:'domain_totals',purpose:'Viewability per domain',how:'Sum numerator and denominator, then divide',tables:['base_delivery'],functions:[{name:'NULLIF',why:'Turns a zero denominator into NULL, so the division returns NULL instead of an error',beats:'Plain /, which fails on zero'}],grain_after:'domain'}],pros:['Simplest to read'],cons:['Ignores campaign context'],best_when:'One global standard applies'},
+     {id:'B',name:'Campaign benchmark',summary:'Compare each domain to its own campaign’s viewability.',ctes:[{name:'base_delivery',purpose:'Filter dates and tests',how:'As in A',tables:['dbo.impressions_daily','dbo.line_items'],functions:[{name:'DATEADD',why:'Half-open date range',beats:''}],grain_after:'line item × domain × day'},{name:'domain_totals',purpose:'Viewability per campaign × domain, with a sample floor',how:'Group by campaign and domain; HAVING drops thin domains',tables:['base_delivery'],functions:[{name:'SUM',why:'Totals before dividing (ratio of sums); CAST to BIGINT avoids overflow',beats:'AVG of daily ratios, which over-weights small days'},{name:'HAVING',why:'Filters on an aggregate',beats:'WHERE, which runs before grouping'}],grain_after:'campaign × domain'},{name:'campaign_benchmark',purpose:'The campaign’s own viewability',how:'Re-aggregate domain totals',tables:['domain_totals'],functions:[{name:'NULLIF',why:'Safe ratio, with * 1.0 to avoid integer division',beats:'Plain /'}],grain_after:'campaign'}],pros:['Fair across campaigns','Benchmark built from the same filtered data'],cons:['Benchmark excludes thin domains'],best_when:'Campaigns differ in format or audience'},
+     {id:'C',name:'Ranked spend at risk',summary:'Rank low-viewability domains by wasted spend within each campaign.',ctes:[{name:'domain_totals',purpose:'As in B',how:'',tables:['dbo.impressions_daily'],functions:[{name:'SUM',why:'Totals',beats:''}],grain_after:'campaign × domain'},{name:'ranked',purpose:'Top N per campaign',how:'Window rank over wasted spend',tables:['domain_totals'],functions:[{name:'ROW_NUMBER',why:'Exactly N rows per campaign, filtered in the next CTE (T-SQL has no QUALIFY)',beats:'RANK, which returns extra rows on ties'}],grain_after:'campaign × domain (top N)'}],pros:['Prioritises by money'],cons:['Needs a definition of wasted spend'],best_when:'Budget re-allocation is the goal'}]}},
+   {crusher_version:1,type:'query',database_id:D,query_id:Q,payload:{approach_id:'B',sql,how_to_read:['DECLARE variables at the top set the month and the sample floor','base_delivery keeps only real campaigns in the window','domain_totals builds viewability as a ratio of sums and drops thin domains','campaign_benchmark gives each campaign its own average','The final SELECT keeps domains 15+ points below their campaign, biggest spend first'],
+    function_cards:[{name:'NULLIF',category:'math/safe',what:'Returns NULL when two values are equal; used to make division safe',use_when:'Any ratio metric: CTR, viewability, CPA',beats:'Plain x / y, which errors on a zero denominator; CASE WHEN y = 0 is longer',common_mistake:'Forgetting * 1.0: INT / INT truncates in T-SQL, so 45/100 returns 0',pattern:'SUM(clicks) * 1.0 / NULLIF(SUM(impressions), 0)',dialect_notes:'BigQuery: SAFE_DIVIDE(x, y). Snowflake: DIV0NULL(x, y)',seen_in:ref},
+     {name:'HAVING',category:'clause',what:'Filters groups after aggregation',use_when:'The condition uses SUM, COUNT or another aggregate',beats:'WHERE, which filters rows before grouping',common_mistake:'Putting a row-level filter in HAVING, which makes the server aggregate rows it will throw away',pattern:'GROUP BY domain\nHAVING SUM(impressions) >= 5000',dialect_notes:'',seen_in:ref},
+     {name:'SUM',category:'aggregate',what:'Adds values across rows in a group',use_when:'Building numerators and denominators before a ratio',beats:'AVG of per-row ratios, which weights small rows equally',common_mistake:'Summing INT columns past about 2.1 billion overflows: CAST to BIGINT first. Also double-counting after a join that fans out',pattern:'SUM(CAST(impressions AS BIGINT)) AS impressions',dialect_notes:'BigQuery INT64 doesn’t overflow at this size',seen_in:ref}]}},
+   {crusher_version:1,type:'decision',database_id:D,query_id:Q,payload:{answer:'Sample result: 12 domains across 3 campaigns sit 15+ points below their campaign, holding about 9% of October spend.',decision_owner:'Programmatic trader',recommended_action:'Block the top 8 by spend on their line items; keep 4 high-CTR domains on watch for two weeks.',guardrail_check:'Projected delivery drop is about 4%, within the 10% limit.',confidence:'medium',caveats:['One month of data','Viewability vendor differs on two line items'],next_question:'Does blocking shift spend to domains with similar viewability, or better?'}}];
+  const log=[];blocks.forEach(b=>applyBlock(b,log));render();toast('Sample loaded')}
+
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,ds=b.dataset;
+  if(a==='nav-db')nav({view:'db',db:ds.db});else if(a==='nav-q')nav({view:'q',db:ds.db,q:ds.q});else if(a==='nav-lib')nav({view:'lib'});else if(a==='nav-home')nav({view:'home'});
+  else if(a==='close')closeModal();else if(a==='yes'){closeModal();S.onYes&&S.onYes()}
+  else if(a==='step'){S.steps[S.ctx]=+ds.n;S.editSql=false;S.editMock=false;S.hl=null;render();window.scrollTo(0,0)}
+  else if(a==='schema')schemaModal();else if(a==='copy-filter')copy(FILTER_Q,'Filtered script copied: edit the table names, then run it all');else if(a==='copy-schema')copy(SCHEMA_Q[+ds.i][2],'Query copied');
+  else if(a==='goto-sec'){const id=S.sel.db+':'+ds.s;S.closed=S.closed.filter(x=>x!==id);saveClosed();const el=document.getElementById('g-'+ds.s);if(el){el.open=true;el.scrollIntoView({block:'start',behavior:'smooth'})}}
+  else if(a==='sec-all'){const keys=['tables','joins','got','q'].map(k=>S.sel.db+':'+k);S.closed=S.closed.filter(x=>!keys.includes(x));if(ds.o==='0')S.closed.push(...keys);saveClosed();document.querySelectorAll('details.sec').forEach(el=>el.open=ds.o==='1')}
+  else if(a==='edit-tbl'){const k=S.sel.db+':'+ds.i;S.editTbl=S.editTbl===k?null:k;if(!S.openTbl.includes(k))S.openTbl.push(k);render()}
+  else if(a==='edit-joins'){S.editJoins=S.editJoins===S.sel.db?null:S.sel.db;render()}
+  else if(a==='add-join'){const d=S.docs[S.ctx];d.payload.joins=d.payload.joins||[];d.payload.joins.push({from:'',to:'',cardinality:'N:1',confidence:'medium',fan_out_risk:'',status:'proposed'});put(S.ctx,d)}
+  else if(a==='del-join'){const d=S.docs[S.ctx];const j=d.payload.joins[+ds.i];confirmBox(`Remove the join ${j.from||'(blank)'} → ${j.to||'(blank)'}?`,()=>{d.payload.joins.splice(+ds.i,1);put(S.ctx,d)})}
+  else if(a==='add-metric'){const q=normQ(S.docs[S.ctx]);q.question=q.question||{};q.question.lenses=q.question.lenses||{};(q.question.lenses.metrics=q.question.lenses.metrics||[]).push({name:'',numerator:'',denominator:'',exclusions:''});put(S.ctx,q);setTimeout(()=>{const n=document.querySelectorAll('.mname');n.length&&n[n.length-1].focus()},0)}
+  else if(a==='del-metric'){const q=S.docs[S.ctx],ms=q.question.lenses.metrics,m=ms[+ds.i];const go=()=>{ms.splice(+ds.i,1);put(S.ctx,q)};if(m&&(m.name||m.numerator||m.denominator))confirmBox(`Remove the metric “${m.name||'untitled'}”?`,go);else go()}
+  else if(a==='smp'){const k=ds.k;S.openSmp=S.openSmp.includes(k)?S.openSmp.filter(x=>x!==k):[...S.openSmp,k];render()}
+  else if(a==='confirm-all'){const d=S.docs[S.ctx];if(ds.w==='tables')(d.payload.tables||[]).forEach(t=>t.grain_status='confirmed');else(d.payload.joins||[]).forEach(j=>j.status='confirmed');put(S.ctx,d)}
+  else if(a==='ask')copy(askPrompt(),'Prompt copied: paste it into a chat in this project');
+  else if(a==='import')modal(`<h3>Paste a Crusher block</h3><p class="note">Copy the block at the end of Claude’s reply (it starts with <span class="mono">\`\`\`crusher</span>) and paste it below. Several blocks at once, or a backup, also work.</p><textarea id="imp" placeholder="\`\`\`crusher&#10;{ &quot;crusher_version&quot;: 1, ... }&#10;\`\`\`"></textarea><div class="acts" style="margin-top:12px"><button class="btn pri s3" data-act="do-import">Import</button><button class="btn" data-act="close">Close</button></div><ul class="log" id="implog"></ul>`);
+  else if(a==='do-import'){const{objs,errs}=parseBlocks($('#imp').value);const log=[...errs];objs.forEach(o=>applyBlock(o,log));$('#implog').innerHTML=log.map(l=>`<li>${esc(l)}</li>`).join('')||'<li>Nothing found to import.</li>';if(objs.length){render();if(!errs.length)setTimeout(closeModal,900)}}
+  else if(a==='sample'){sample();S.steps={}}
+  else if(a==='new-db')askName('New database','e.g. JITB programmatic',v=>{const id=slug(v);if(!S.docs['db__'+id])put('db__'+id,{kind:'database',id,payload:{name:v,description:'',dialect:'sql-server',version:'',tables:[],joins:[],gotchas:{},open_questions:[]}},true);nav({view:'db',db:id})});
+  else if(a==='new-q'){const d=ds.db||S.sel.db;askName('New question','Type the vague question as it was asked',v=>{const n=String(queries(d).length+1).padStart(2,'0');const qid=`q${n}-${slug(v).slice(0,40)}`;put(qKey(d,qid),{kind:'query',databaseId:d,queryId:qid,title:v.slice(0,80),selected:'',question:{vague_question:v}},true);nav({view:'q',db:d,q:qid})})}
+  else if(a==='del-db'){const id=S.sel.db;confirmBox('Delete this database and all its questions?',()=>{queries(id).forEach(([k])=>del(k));del('db__'+id);nav({view:'home'})})}
+  else if(a==='del-q'){const k=S.ctx;confirmBox('Delete this question?',()=>{del(k);nav({view:'db',db:S.sel.db})})}
+  else if(a==='del-card'){const k=ds.k;confirmBox('Delete this Function Card?',()=>del(k))}
+  else if(a==='copy-db')copy(dbBlock(S.docs[S.ctx]),'Map copied: paste it into a new chat to skip Step 1');
+  else if(a==='copy-q')copy(dbBlock(S.docs['db__'+S.sel.db]||{id:S.sel.db})+'\n\n'+qBlocks(S.docs[S.ctx]),'All blocks copied');
+  else if(a==='copy-sql')copy(get(S.docs[S.ctx],'query.sql')||'','SQL copied');
+  else if(a==='export-all'){const docs={};for(const[k,v]of Object.entries(S.docs))if(v&&v.kind)docs[k]=v;copy(JSON.stringify({crusher_backup:1,docs}),'Backup copied: paste it into Import to restore')}
+  else if(a==='tog-sql'){S.editSql=!S.editSql;S.hl=null;render()}else if(a==='tog-mock'){S.editMock=!S.editMock;render()}
+  else if(a==='select'){const q=S.docs[S.ctx];q.selected=ds.id;put(S.ctx,q)}
+  else if(a==='tog-grain'||a==='tog-join'){e.preventDefault();const d=S.docs[S.ctx];const arr=a==='tog-grain'?d.payload.tables:d.payload.joins;const f=a==='tog-grain'?'grain_status':'status';const it=arr[+ds.i];it[f]=it[f]==='confirmed'?'proposed':'confirmed';put(S.ctx,d)}
+  else if(a==='spot'){S.hl=S.hl===ds.k?null:ds.k;document.querySelectorAll('pre.sql [data-k]').forEach(el=>el.classList.toggle('on',el.dataset.k===S.hl));document.querySelectorAll('.spot .chip').forEach(el=>el.classList.toggle('on',el.dataset.k===S.hl))}
+  else if(a==='go-card'){S.libQ=ds.n;nav({view:'lib'})}
+  else if(a==='seen'){const[d,q]=ds.r.split('/');if(S.docs[qKey(d,q)])nav({view:'q',db:d,q});else toast('That question no longer exists')}
+});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='libq'){S.libQ=t.value;renderLibGrid();return}
+  if(!S.ctx||!S.docs[S.ctx])return;const doc=S.docs[S.ctx];
+  if(t.dataset.p){const v=t.dataset.list?t.value.split('\n').map(s=>s.trim()).filter(Boolean):t.dataset.csv?t.value.split(',').map(s=>s.trim()).filter(Boolean):t.value;setP(doc,t.dataset.p,v);saveSoon(S.ctx);if(t.dataset.p==='title')renderRail();updateCounts();if(S.sel.view==='db'){const n=gotFilled(doc),el=document.getElementById('ss-got');if(el){el.textContent=(n===7?'✓ ':'')+n+' of 7 filled';el.classList.toggle('ok',n===7)}}}
+  else if(t.dataset.mock){const rows=t.value.split('\n').filter(l=>l.trim()).map(l=>l.split('|').map(c=>c.trim()));setP(doc,'question.mock_output',{columns:rows[0]||[],rows:rows.slice(1)});saveSoon(S.ctx)}});
+function updateCounts(){if(S.sel.view!=='q')return;const q=S.docs[S.ctx];document.querySelectorAll('.tab[data-n]').forEach(t=>{const n=+t.dataset.n,[a,b]=score(q,n);t.querySelector('.meta').textContent=`${a} of ${b} filled`;t.querySelector('.bar i').style.width=Math.round(a/b*100)+'%'});const st=curStep(S.ctx,q),[a,b]=score(q,st),f=document.querySelector('.tray .filled');if(f)f.textContent=`${a} of ${b} filled`}
+document.addEventListener('toggle',e=>{const el=e.target;if(el.classList&&el.classList.contains('tblrow')&&S.sel.view==='db'){const k=S.sel.db+':'+el.dataset.ti;S.openTbl=S.openTbl.filter(x=>x!==k);if(el.open)S.openTbl.push(k);return}if(!el.classList||!el.classList.contains('sec')||S.sel.view!=='db')return;const id=S.sel.db+':'+el.dataset.sec;const has=S.closed.includes(id);if(el.open&&has)S.closed=S.closed.filter(x=>x!==id);else if(!el.open&&!has)S.closed.push(id);else return;saveClosed()},true);
+document.addEventListener('change',e=>{if(e.target.id==='libcat'){S.libCat=e.target.value;renderLibGrid()}});
+$('#main').addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(S.dirty&&!(a&&$('#main').contains(a)&&/TEXTAREA|INPUT|SELECT/.test(a.tagName)))render()},0));
+}
+</script>
+</body>
+</html>
